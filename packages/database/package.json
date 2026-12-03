@@ -1,0 +1,35 @@
+{
+  "name": "@spendwise/database",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx src/migrate.ts",
+    "push": "drizzle-kit push",
+    "seed": "tsx src/seed.ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@spendwise/shared": "workspace:*",
+    "@spendwise/types": "workspace:*",
+    "drizzle-orm": "0.38.4",
+    "postgres": "3.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.13.4",
+    "drizzle-kit": "0.30.3",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3"
+  }
+}

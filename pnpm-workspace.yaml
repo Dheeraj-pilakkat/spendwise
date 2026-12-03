@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  esbuild: false
+  sharp: false
+
+overrides:
+  magic-string: "0.30.17"
+  expect-type: "1.1.0"

@@ -1,0 +1,28 @@
+{
+  "name": "spendwise-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "dev": "pnpm --filter @spendwise/web dev",
+    "dev:api": "pnpm --filter @spendwise/api dev",
+    "dev:web": "pnpm --filter @spendwise/web dev",
+    "build": "pnpm --filter @spendwise/types --filter @spendwise/shared --filter @spendwise/validation --filter @spendwise/database build && pnpm --filter @spendwise/api build && pnpm --filter @spendwise/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @spendwise/shared --filter @spendwise/validation --filter @spendwise/api test",
+    "test:e2e": "pnpm --filter @spendwise/web test:e2e",
+    "db:generate": "pnpm --filter @spendwise/database generate",
+    "db:migrate": "pnpm --filter @spendwise/database migrate",
+    "db:seed": "pnpm --filter @spendwise/database seed",
+    "clean": "pnpm -r clean"
+  },
+  "devDependencies": {
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "vitest": "2.1.9"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
