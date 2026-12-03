@@ -5,7 +5,10 @@ import { X } from "lucide-react";
 import * as React from "react";
 import { ensureLocalSeeded } from "@/lib/local-service";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/stores/app-store";
+import {
+  type BeforeInstallPromptEvent,
+  useAppStore,
+} from "@/stores/app-store";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(
@@ -27,6 +30,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const theme = useAppStore((s) => s.theme);
   const toasts = useAppStore((s) => s.toasts);
   const dismissToast = useAppStore((s) => s.dismissToast);
+  const setDeferredInstallPrompt = useAppStore(
+    (s) => s.setDeferredInstallPrompt
+  );
+  const setIsPwaInstalled = useAppStore((s) => s.setIsPwaInstalled);
 
   React.useEffect(() => {
     const root = document.documentElement;
@@ -42,7 +49,34 @@ export function Providers({ children }: { children: React.ReactNode }) {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
-  }, []);
+
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone ===
+        true;
+    if (standalone) {
+      setIsPwaInstalled(true);
+    }
+
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setDeferredInstallPrompt(null);
+      setIsPwaInstalled(true);
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+    return () => {
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt
+      );
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, [setDeferredInstallPrompt, setIsPwaInstalled]);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Download, Laptop, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { InstallPwaButton } from "@/components/install-pwa-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -81,13 +82,16 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">
-          Account & Local Vault Settings
-        </h1>
-        <p className="text-xs text-muted-foreground">
-          Manage your local profile, plan entitlements, device sessions, and JSON backups.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">
+            Account & Local Vault Settings
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Manage your local profile, plan entitlements, device sessions, and JSON backups.
+          </p>
+        </div>
+        <InstallPwaButton variant="default" size="sm" label="Install SpendWise App" />
       </div>
 
       <Card>

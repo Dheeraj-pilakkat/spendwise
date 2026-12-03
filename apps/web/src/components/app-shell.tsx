@@ -24,6 +24,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
+import { InstallPwaButton } from "@/components/install-pwa-button";
 import { QuickTransactionDialog } from "@/components/quick-transaction-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -228,6 +229,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <InstallPwaButton
+              variant="outline"
+              size="sm"
+              className="hidden h-8 text-xs sm:inline-flex"
+            />
             {/* Local-Only Offline Indicator */}
             <div
               className="flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"
@@ -367,13 +373,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
-            <Button
-              variant="outline"
-              className="mt-4 w-full justify-start gap-2"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-4 w-4" /> Log out
-            </Button>
+            <div className="mt-4 space-y-2">
+              <InstallPwaButton
+                variant="outline"
+                className="w-full justify-start gap-2"
+              />
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-2"
+                onClick={handleLogout}
+              >
+                <LogOut className="h-4 w-4" /> Log out
+              </Button>
+            </div>
           </div>
         </div>
       )}

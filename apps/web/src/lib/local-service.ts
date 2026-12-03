@@ -105,9 +105,6 @@ export async function ensureLocalSeeded(): Promise<void> {
 
   seedPromise = (async () => {
     const db = getDb();
-    const userCount = await db.users.count();
-    if (userCount > 0) return;
-
     const nowIso = new Date().toISOString();
     const day = 86400_000;
     const now = Date.now();
@@ -121,7 +118,28 @@ export async function ensureLocalSeeded(): Promise<void> {
       hashPasswordLocal("SpendWise123!"),
     ]);
 
-    await db.users.bulkAdd([
+    await db.transaction(
+      "rw",
+      [
+        db.users,
+        db.subscriptions,
+        db.workspaces,
+        db.workspaceMembers,
+        db.categories,
+        db.wallets,
+        db.transactions,
+        db.budgets,
+        db.goals,
+        db.recurringRules,
+        db.exchangeRates,
+        db.featureFlags,
+        db.notifications,
+      ],
+      async () => {
+        const userCount = await db.users.count();
+        if (userCount > 0) return;
+
+        await db.users.bulkAdd([
       {
         id: adminId,
         email: "admin@spendwise.app",
@@ -659,18 +677,20 @@ export async function ensureLocalSeeded(): Promise<void> {
       },
     ]);
 
-    await db.notifications.add({
-      id: generateId(),
-      userId: alexId,
-      workspaceId: morganFamilyWs,
-      type: "system",
-      title: "Offline Vault Ready",
-      message:
-        "SpendWise is running 100% locally in your browser's IndexedDB with zero external sync.",
-      isRead: false,
-      metadata: null,
-      createdAt: nowIso,
-    });
+        await db.notifications.add({
+          id: generateId(),
+          userId: alexId,
+          workspaceId: morganFamilyWs,
+          type: "system",
+          title: "Offline Vault Ready",
+          message:
+            "SpendWise is running 100% locally in your browser's IndexedDB with zero external sync.",
+          isRead: false,
+          metadata: null,
+          createdAt: nowIso,
+        });
+      }
+    );
   })();
 
   return seedPromise;

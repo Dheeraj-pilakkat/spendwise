@@ -8,6 +8,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { InstallPwaButton } from "@/components/install-pwa-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +26,8 @@ export default function LandingPage() {
               SpendWise
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <InstallPwaButton variant="outline" size="sm" />
             <Link href="/login">
               <Button variant="ghost" size="sm">
                 Sign in
@@ -67,6 +69,7 @@ export default function LandingPage() {
                 Try Demo Workspace
               </Button>
             </Link>
+            <InstallPwaButton variant="secondary" size="lg" label="Install App" />
           </div>
         </div>
 

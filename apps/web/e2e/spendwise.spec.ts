@@ -5,9 +5,12 @@ test.describe("SpendWise 100% Offline E2E Flows", () => {
     page,
     context,
   }) => {
-    // 1. Landing page renders
+    // 1. Landing page renders with Install button
     await page.goto("/");
     await expect(page.getByText("Take control of your money.")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Install App/i }).first()
+    ).toBeVisible();
 
     // 2. Navigate to login and sign in with seeded Alex local demo account
     await page.goto("/login");
