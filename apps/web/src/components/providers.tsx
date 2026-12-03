@@ -47,7 +47,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     ensureLocalSeeded().catch(() => undefined);
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => reg.update().catch(() => undefined))
+        .catch(() => undefined);
     }
 
     const standalone =

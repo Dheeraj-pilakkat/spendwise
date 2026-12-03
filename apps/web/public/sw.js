@@ -1,4 +1,4 @@
-const CACHE_NAME = "spendwise-offline-v2";
+const CACHE_NAME = "spendwise-offline-v3";
 const SHELL_ROUTES = [
   "/",
   "/login",
@@ -40,38 +40,53 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
 
-  if (request.mode === "navigate") {
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first for HTML navigations and Next.js RSC payloads so new deployments
+  // never serve stale HTML referencing deleted JS chunks.
+  const isNavigation = request.mode === "navigate";
+  const isRsc = url.searchParams.has("_rsc") || url.pathname.endsWith(".txt");
+
+  if (isNavigation || isRsc) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((res) => {
-            if (res && res.status === 200) {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            }
-            return res;
-          })
-          .catch(() => cached || caches.match("/dashboard"));
-        return cached || networkFetch;
-      })
+      fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cached =
+            (await caches.match(request)) ||
+            (await caches.match(request, { ignoreSearch: true })) ||
+            (isNavigation ? await caches.match("/dashboard") : null) ||
+            (isNavigation ? await caches.match("/") : null);
+          return cached || Response.error();
+        })
     );
     return;
   }
 
+  // Cache-first for immutable hashed assets (_next/static, icons, manifest)
   event.respondWith(
-    caches.match(request, { ignoreSearch: false }).then((cached) => {
-      return (
-        cached ||
-        fetch(request)
-          .then((res) => {
-            if (res && res.status === 200) {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            }
-            return res;
-          })
-          .catch(() => caches.match(request, { ignoreSearch: true }))
-      );
+    caches.match(request).then(async (cached) => {
+      if (cached) return cached;
+      try {
+        const res = await fetch(request);
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return res;
+      } catch {
+        return (
+          (await caches.match(request, { ignoreSearch: true })) ||
+          Response.error()
+        );
+      }
     })
   );
 });
