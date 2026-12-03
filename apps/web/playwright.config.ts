@@ -10,7 +10,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: "pnpm exec next start -p 3015",
+    command: "PORT=3015 node scripts/serve-static.mjs",
     url: "http://localhost:3015",
     reuseExistingServer: false,
     timeout: 60_000,
