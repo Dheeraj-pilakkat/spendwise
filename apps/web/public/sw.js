@@ -1,4 +1,4 @@
-const CACHE_NAME = "spendwise-offline-v3";
+const CACHE_NAME = "spendwise-offline-v4";
 const SHELL_ROUTES = [
   "/",
   "/login",

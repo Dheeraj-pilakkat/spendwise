@@ -4,44 +4,48 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 210 20% 98%;
+    --foreground: 220 20% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 95%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 94%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 347 77% 50%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 88%;
-    --ring: 221 83% 53%;
-    --radius: 0.625rem;
+    --card-foreground: 220 20% 10%;
+    --primary: 220 20% 10%;
+    --primary-foreground: 210 20% 98%;
+    --secondary: 215 16% 94%;
+    --secondary-foreground: 220 20% 14%;
+    --muted: 215 16% 95%;
+    --muted-foreground: 218 11% 45%;
+    --accent: 215 16% 93%;
+    --accent-foreground: 220 20% 10%;
+    --destructive: 350 68% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 14% 89%;
+    --input: 216 14% 84%;
+    --ring: 160 64% 38%;
+    --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222 25% 5%;
-    --foreground: 210 40% 96%;
-    --card: 222 22% 8%;
-    --card-foreground: 210 40% 96%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 222 18% 13%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 222 18% 13%;
-    --muted-foreground: 215 20% 62%;
-    --accent: 222 18% 15%;
-    --accent-foreground: 210 40% 96%;
-    --destructive: 347 77% 55%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 16% 16%;
-    --input: 222 16% 18%;
-    --ring: 217 91% 60%;
+    --background: 225 14% 6%;
+    --foreground: 210 18% 93%;
+    --card: 225 13% 9%;
+    --card-foreground: 210 18% 93%;
+    --primary: 210 18% 94%;
+    --primary-foreground: 225 14% 7%;
+    --secondary: 224 12% 13%;
+    --secondary-foreground: 210 18% 90%;
+    --muted: 224 12% 12%;
+    --muted-foreground: 218 10% 56%;
+    --accent: 224 12% 15%;
+    --accent-foreground: 210 18% 93%;
+    --destructive: 350 68% 54%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 224 12% 16%;
+    --input: 224 12% 19%;
+    --ring: 158 58% 48%;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 
   * {
@@ -49,10 +53,19 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary;
+    @apply bg-background text-foreground antialiased selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-300;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.surface-grid-bg {
+  background-image: radial-gradient(
+    hsl(var(--foreground) / 0.07) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
 }

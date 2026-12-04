@@ -31,10 +31,10 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAnalytics,
   useBudgets,
@@ -55,7 +55,7 @@ export default function DashboardPage() {
   const activeWorkspaceId = useAppStore((s) => s.activeWorkspaceId);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const { data: analytics } = useAnalytics(activeWorkspaceId, 6);
+  const { data: analytics, isLoading: analyticsLoading } = useAnalytics(activeWorkspaceId, 6);
   const { data: wallets = [] } = useWallets(activeWorkspaceId);
   const { data: budgets = [] } = useBudgets(activeWorkspaceId);
   const { data: goals = [] } = useGoals(activeWorkspaceId);
@@ -117,10 +117,10 @@ export default function DashboardPage() {
       {myInvites.map((inv) => (
         <div
           key={inv.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3.5"
         >
           <div className="flex items-center gap-3">
-            <Users className="h-4 w-4 text-primary" />
+            <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <div className="text-xs">
               <span className="font-semibold">{inv.inviterName}</span> invited
               you to join{" "}
@@ -148,95 +148,96 @@ export default function DashboardPage() {
         </div>
       ))}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Total Net Worth
-            </CardTitle>
-            <Wallet className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="font-mono text-2xl font-bold tabular-nums">
+      {/* Unified 4-column hairline ledger bar */}
+      <div className="grid divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+            <span>Total Net Worth</span>
+            <Wallet className="h-4 w-4" />
+          </div>
+          {analyticsLoading ? (
+            <Skeleton className="mt-3 h-7 w-32" />
+          ) : (
+            <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
               {formatMoney(summary.netWorth, baseCurrency)}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Across {wallets.length} active wallet{wallets.length === 1 ? "" : "s"}
-            </p>
-          </CardContent>
-        </Card>
+          )}
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Across {wallets.length} active wallet{wallets.length === 1 ? "" : "s"}
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Monthly Income
-            </CardTitle>
+        <div className="p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+            <span>Monthly Income</span>
             <ArrowDownLeft className="h-4 w-4 text-emerald-500" />
-          </CardHeader>
-          <CardContent>
-            <p className="font-mono text-2xl font-bold tabular-nums text-emerald-500">
+          </div>
+          {analyticsLoading ? (
+            <Skeleton className="mt-3 h-7 w-28" />
+          ) : (
+            <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
               {formatMoney(summary.monthlyIncome, baseCurrency)}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Current calendar month
-            </p>
-          </CardContent>
-        </Card>
+          )}
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Current calendar month
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Monthly Expenses
-            </CardTitle>
+        <div className="p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+            <span>Monthly Expenses</span>
             <ArrowUpRight className="h-4 w-4 text-rose-500" />
-          </CardHeader>
-          <CardContent>
-            <p className="font-mono text-2xl font-bold tabular-nums text-rose-500">
+          </div>
+          {analyticsLoading ? (
+            <Skeleton className="mt-3 h-7 w-28" />
+          ) : (
+            <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-rose-600 dark:text-rose-400">
               {formatMoney(summary.monthlyExpense, baseCurrency)}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Net cashflow: {formatMoney(summary.monthlyNet, baseCurrency)}
-            </p>
-          </CardContent>
-        </Card>
+          )}
+          <p className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+            Net cashflow: {formatMoney(summary.monthlyNet, baseCurrency)}
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Savings Rate
-            </CardTitle>
-            <TrendingUp className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <p className="font-mono text-2xl font-bold tabular-nums">
+        <div className="p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+            <span>Savings Rate</span>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </div>
+          {analyticsLoading ? (
+            <Skeleton className="mt-3 h-7 w-16" />
+          ) : (
+            <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
               {summary.savingsRate}%
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              {goals.length} active savings goal{goals.length === 1 ? "" : "s"}
-            </p>
-          </CardContent>
-        </Card>
+          )}
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            {goals.length} active savings goal{goals.length === 1 ? "" : "s"}
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>6-Month Cashflow</CardTitle>
-            <CardDescription>
-              Income vs. Expenses in {baseCurrency}
-            </CardDescription>
+            <span className="font-mono text-[11px] text-muted-foreground">
+              {baseCurrency}
+            </span>
           </CardHeader>
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={analytics?.cashflowSeries ?? []}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
                 <XAxis dataKey="month" fontSize={11} tickLine={false} />
                 <YAxis fontSize={11} tickLine={false} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "hsl(var(--card))",
                     borderColor: "hsl(var(--border))",
-                    borderRadius: "8px",
+                    borderRadius: "6px",
                     fontSize: "12px",
                   }}
                 />
@@ -246,7 +247,7 @@ export default function DashboardPage() {
                   name="Income"
                   stroke="#10B981"
                   fill="#10B981"
-                  fillOpacity={0.2}
+                  fillOpacity={0.14}
                   isAnimationActive={false}
                 />
                 <Area
@@ -255,7 +256,7 @@ export default function DashboardPage() {
                   name="Expense"
                   stroke="#F43F5E"
                   fill="#F43F5E"
-                  fillOpacity={0.18}
+                  fillOpacity={0.12}
                   isAnimationActive={false}
                 />
               </AreaChart>
@@ -264,9 +265,9 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>Spending by Category</CardTitle>
-            <CardDescription>This month&apos;s expense mix</CardDescription>
+            <span className="text-[11px] text-muted-foreground">This month</span>
           </CardHeader>
           <CardContent>
             {(analytics?.categoryBreakdown ?? []).length === 0 ? (
@@ -322,11 +323,8 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
-            <div>
-              <CardTitle>Budgets</CardTitle>
-              <CardDescription>Monthly spending guardrails</CardDescription>
-            </div>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
+            <CardTitle>Budgets</CardTitle>
             <Link href="/budgets">
               <Button variant="ghost" size="sm" className="text-xs">
                 Manage
@@ -352,10 +350,10 @@ export default function DashboardPage() {
                         {formatMoney(b.amount, b.currency)} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div className="h-1.5 overflow-hidden rounded-sm bg-muted">
                       <div
                         className={cn(
-                          "h-full rounded-full transition-all",
+                          "h-full rounded-sm transition-all",
                           over
                             ? "bg-rose-500"
                             : warn
@@ -373,43 +371,40 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
-            <div>
-              <CardTitle>Recent Activity</CardTitle>
-              <CardDescription>Latest transactions in workspace</CardDescription>
-            </div>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
+            <CardTitle>Recent Activity</CardTitle>
             <Link href="/transactions">
               <Button variant="ghost" size="sm" className="text-xs">
                 See all
               </Button>
             </Link>
           </CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent className="divide-y divide-border p-0 px-5 pb-4">
             {(txData?.transactions ?? []).slice(0, 5).map((tx) => {
               const cat = tx.categoryId ? categoryMap.get(tx.categoryId) : null;
               const wal = walletMap.get(tx.walletId);
               return (
                 <div
                   key={tx.id}
-                  className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2"
+                  className="flex items-center justify-between py-2.5"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div
                       className={cn(
-                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
                         tx.type === "income"
                           ? "bg-emerald-500/10 text-emerald-500"
                           : tx.type === "transfer"
-                            ? "bg-blue-500/10 text-blue-500"
+                            ? "bg-muted text-muted-foreground"
                             : "bg-rose-500/10 text-rose-500"
                       )}
                     >
                       {tx.type === "income" ? (
-                        <ArrowDownLeft className="h-4 w-4" />
+                        <ArrowDownLeft className="h-3.5 w-3.5" />
                       ) : tx.type === "transfer" ? (
-                        <ArrowLeftRight className="h-4 w-4" />
+                        <ArrowLeftRight className="h-3.5 w-3.5" />
                       ) : (
-                        <ArrowUpRight className="h-4 w-4" />
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       )}
                     </div>
                     <div className="min-w-0">
@@ -426,10 +421,8 @@ export default function DashboardPage() {
                     className={cn(
                       "font-mono text-xs font-semibold tabular-nums",
                       tx.type === "income"
-                        ? "text-emerald-500"
-                        : tx.type === "expense"
-                          ? "text-foreground"
-                          : "text-blue-500"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-foreground"
                     )}
                   >
                     {tx.type === "income" ? "+" : tx.type === "expense" ? "-" : ""}
@@ -440,7 +433,7 @@ export default function DashboardPage() {
             })}
             {(txData?.transactions ?? []).length === 0 && (
               <p className="py-6 text-center text-xs text-muted-foreground">
-                No transactions yet. Click &ldquo;Add Transaction&rdquo; to begin.
+                No transactions recorded. Use Add Transaction to create an entry.
               </p>
             )}
           </CardContent>

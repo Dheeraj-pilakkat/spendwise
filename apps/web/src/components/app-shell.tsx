@@ -24,11 +24,13 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { InstallPwaButton } from "@/components/install-pwa-button";
 import { QuickTransactionDialog } from "@/components/quick-transaction-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   useCurrentUser,
   useNotifications,
@@ -58,7 +60,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const qc = useQueryClient();
 
-  const { data: user, isLoading: userLoading, error: userError } = useCurrentUser();
+  const {
+    data: user,
+    isLoading: userLoading,
+    isFetching: userFetching,
+    error: userError,
+  } = useCurrentUser();
   const { data: workspaces = [] } = useWorkspaces(Boolean(user));
   const { data: notifData } = useNotifications(Boolean(user));
 
@@ -72,10 +79,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [txDialogOpen, setTxDialogOpen] = React.useState(false);
 
   React.useEffect(() => {
-    if (!userLoading && (userError || !user)) {
+    if (!userLoading && !userFetching && (userError || !user)) {
       router.replace("/login");
     }
-  }, [user, userLoading, userError, router]);
+  }, [user, userLoading, userFetching, userError, router]);
 
   React.useEffect(() => {
     if (workspaces.length > 0) {
@@ -89,6 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = async () => {
     await logoutLocal();
+    qc.removeQueries({ queryKey: ["auth", "me"] });
     qc.clear();
     router.push("/login");
   };
@@ -100,10 +108,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (userLoading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          Loading Offline Vault...
+      <div className="flex min-h-screen bg-background">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card p-4 lg:flex">
+          <div className="flex items-center gap-2.5 pb-4">
+            <Skeleton className="h-7 w-7 rounded-md" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+          <Skeleton className="mb-6 h-8 w-full rounded-md" />
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-full rounded-md" />
+            <Skeleton className="h-8 w-5/6 rounded-md" />
+            <Skeleton className="h-8 w-4/5 rounded-md" />
+            <Skeleton className="h-8 w-full rounded-md" />
+          </div>
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-14 items-center justify-between border-b border-border px-6">
+            <Skeleton className="h-4 w-36" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-8 w-24 rounded-md" />
+              <Skeleton className="h-8 w-28 rounded-md" />
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-6">
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Skeleton className="h-72 rounded-lg lg:col-span-2" />
+              <Skeleton className="h-72 rounded-lg" />
+            </div>
+          </main>
         </div>
       </div>
     );
@@ -114,17 +147,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card/60 lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
         <div className="flex h-14 items-center justify-between border-b border-border px-4">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
-              <span className="text-sm font-bold">S</span>
-            </div>
+            <BrandMark className="h-7 w-7 shrink-0" />
             <span className="text-sm font-semibold tracking-tight">
               SpendWise
             </span>
           </Link>
-          <Badge variant="outline" className="text-[10px] uppercase">
+          <Badge variant="outline" className="font-mono text-[10px] uppercase">
             {user.subscriptionTier.replace("_", "+")}
           </Badge>
         </div>
@@ -156,13 +187,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
+                  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors",
                   active
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                    ? "bg-accent text-foreground font-semibold"
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon
+                  className={cn(
+                    "h-4 w-4 shrink-0",
+                    active ? "text-emerald-600 dark:text-emerald-400" : ""
+                  )}
+                />
                 {item.label}
               </Link>
             );
@@ -171,20 +207,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/admin"
               className={cn(
-                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
+                "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors",
                 pathname === "/admin"
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  ? "bg-accent text-foreground font-semibold"
+                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
               )}
             >
-              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <ShieldCheck
+                className={cn(
+                  "h-4 w-4 shrink-0",
+                  pathname === "/admin"
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : ""
+                )}
+              />
               System Admin
             </Link>
           )}
         </nav>
 
         <div className="border-t border-border p-3">
-          <div className="flex items-center justify-between rounded-lg bg-muted/60 px-2.5 py-2">
+          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background/60 px-2.5 py-2">
             <div className="min-w-0">
               <p className="truncate text-xs font-medium">{user.name}</p>
               <p className="truncate text-[11px] text-muted-foreground">
@@ -206,7 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-md lg:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-sm lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -217,7 +260,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold">
+              <span className="text-sm font-semibold tracking-tight">
                 {activeWorkspace?.name ?? "SpendWise"}
               </span>
               {activeWorkspace && (
@@ -236,7 +279,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             />
             {/* Local-Only Offline Indicator */}
             <div
-              className="flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"
+              className="flex items-center gap-1.5 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
               title="All data stays locally in your browser's IndexedDB"
             >
               <HardDrive className="h-3 w-3" />
@@ -262,24 +305,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <Bell className="h-4 w-4" />
                 {(notifData?.unreadCount ?? 0) > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded bg-rose-600 px-1 font-mono text-[10px] font-semibold text-white">
                     {notifData!.unreadCount}
                   </span>
                 )}
               </Button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-border bg-card p-3 shadow-xl">
+                <div className="absolute right-0 mt-2 w-80 rounded-lg border border-border bg-card p-3">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-semibold">Notifications</span>
                     <button
                       type="button"
                       onClick={handleMarkAllRead}
-                      className="text-[11px] text-primary hover:underline"
+                      className="text-[11px] font-medium text-emerald-600 hover:underline dark:text-emerald-400"
                     >
                       Mark all read
                     </button>
                   </div>
-                  <div className="max-h-72 space-y-2 overflow-y-auto">
+                  <div className="max-h-72 divide-y divide-border overflow-y-auto">
                     {(notifData?.notifications ?? []).length === 0 ? (
                       <p className="py-6 text-center text-xs text-muted-foreground">
                         All caught up
@@ -289,8 +332,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <div
                           key={n.id}
                           className={cn(
-                            "rounded-lg border p-2.5 text-xs",
-                            !n.isRead && "border-primary/30 bg-primary/5"
+                            "py-2.5 text-xs",
+                            !n.isRead && "pl-2 border-l-2 border-emerald-500"
                           )}
                         >
                           <p className="font-medium">{n.title}</p>
@@ -333,11 +376,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 bg-black/60"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex w-72 flex-col bg-card p-4">
+          <div className="relative z-10 flex w-72 flex-col border-r border-border bg-card p-4">
             <div className="mb-4 flex items-center justify-between">
-              <span className="text-sm font-semibold">SpendWise</span>
-              <button onClick={() => setMobileMenuOpen(false)}>
-                <X className="h-5 w-5" />
+              <div className="flex items-center gap-2">
+                <BrandMark className="h-6 w-6 shrink-0" />
+                <span className="text-sm font-semibold tracking-tight">SpendWise</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close Menu"
+                className="rounded-md p-1 text-muted-foreground hover:bg-accent"
+              >
+                <X className="h-4 w-4" />
               </button>
             </div>
             <Select
@@ -361,13 +412,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium",
+                      "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium",
                       active
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-accent text-foreground font-semibold"
                         : "text-muted-foreground"
                     )}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon
+                      className={cn(
+                        "h-4 w-4",
+                        active ? "text-emerald-600 dark:text-emerald-400" : ""
+                      )}
+                    />
                     {item.label}
                   </Link>
                 );

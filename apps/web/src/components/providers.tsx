@@ -30,6 +30,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const theme = useAppStore((s) => s.theme);
   const toasts = useAppStore((s) => s.toasts);
   const dismissToast = useAppStore((s) => s.dismissToast);
+  const pushToast = useAppStore((s) => s.pushToast);
   const setDeferredInstallPrompt = useAppStore(
     (s) => s.setDeferredInstallPrompt
   );
@@ -45,12 +46,40 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   React.useEffect(() => {
-    ensureLocalSeeded().catch(() => undefined);
+    ensureLocalSeeded().catch((err) => {
+      pushToast({
+        title: "Offline database unavailable",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Enable browser IndexedDB storage to run SpendWise locally.",
+        variant: "error",
+      });
+    });
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((reg) => reg.update().catch(() => undefined))
-        .catch(() => undefined);
+      if (process.env.NODE_ENV === "production") {
+        navigator.serviceWorker
+          .register("/sw.js")
+          .then((reg) => reg.update().catch(() => undefined))
+          .catch(() => undefined);
+      } else {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .catch(() => undefined);
+        if ("caches" in window) {
+          caches
+            .keys()
+            .then((keys) =>
+              Promise.all(
+                keys
+                  .filter((k) => k.startsWith("spendwise-"))
+                  .map((k) => caches.delete(k))
+              )
+            )
+            .catch(() => undefined);
+        }
+      }
     }
 
     const standalone =
@@ -79,7 +108,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       );
       window.removeEventListener("appinstalled", handleAppInstalled);
     };
-  }, [setDeferredInstallPrompt, setIsPwaInstalled]);
+  }, [pushToast, setDeferredInstallPrompt, setIsPwaInstalled]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -92,7 +121,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              "flex items-start justify-between gap-3 rounded-xl border bg-card p-3.5 text-sm shadow-lg",
+              "flex items-start justify-between gap-3 rounded-lg border border-border bg-card p-3.5 text-sm shadow-sm",
               t.variant === "error" && "border-rose-500/40",
               t.variant === "success" && "border-emerald-500/40"
             )}

@@ -1,15 +1,17 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
-  output: "export",
-  images: {
-    unoptimized: true,
-  },
-  transpilePackages: [
-    "@spendwise/shared",
-    "@spendwise/types",
-    "@spendwise/validation",
-  ],
-};
-
-export default nextConfig;
+export default function createNextConfig(phase: string): NextConfig {
+  return {
+    output: "export",
+    distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+    images: {
+      unoptimized: true,
+    },
+    transpilePackages: [
+      "@spendwise/shared",
+      "@spendwise/types",
+      "@spendwise/validation",
+    ],
+  };
+}

@@ -263,7 +263,7 @@ export function QuickTransactionDialog({
               id="tx-merchant"
               placeholder={
                 txType === "income"
-                  ? "e.g., Acme Payroll"
+                  ? "e.g., Northstar Studio Payroll"
                   : txType === "transfer"
                     ? "e.g., Monthly Savings Transfer"
                     : "e.g., Whole Foods Market"

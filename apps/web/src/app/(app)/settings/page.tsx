@@ -147,8 +147,8 @@ export default function SettingsPage() {
                 key={plan.tier}
                 className={
                   isCurrent
-                    ? "rounded-xl border-2 border-primary bg-primary/5 p-4 space-y-3"
-                    : "rounded-xl border p-4 space-y-3"
+                    ? "space-y-3 rounded-lg border border-emerald-500/60 bg-emerald-500/5 p-4"
+                    : "space-y-3 rounded-lg border border-border p-4"
                 }
               >
                 <div className="flex items-center justify-between">

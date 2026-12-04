@@ -67,4 +67,33 @@ test.describe("SpendWise 100% Offline E2E Flows", () => {
 
     await context.setOffline(false);
   });
+
+  test("redirects unauthenticated dashboard visit to login and unlocks cleanly on sign-in", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
+
+    await page.getByRole("button", { name: /Alex \(Pro \+ Family\)/i }).click();
+    await page.getByRole("button", { name: /Sign in/i }).click();
+
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
+    await expect(page.getByText("Financial Overview")).toBeVisible();
+
+    await page.getByTitle("Log out").click();
+    await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
+
+    await page.getByRole("button", { name: /System Admin/i }).click();
+    await page.getByRole("button", { name: /Sign in/i }).click();
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
+    await expect(page.getByRole("link", { name: /System Admin/i })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

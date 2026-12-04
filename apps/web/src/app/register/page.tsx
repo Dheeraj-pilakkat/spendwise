@@ -3,20 +3,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SUPPORTED_CURRENCIES } from "@spendwise/shared";
 import { registerSchema } from "@spendwise/validation";
-import { ArrowRight } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { registerLocal } from "@/lib/local-service";
@@ -26,6 +21,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const router = useRouter();
+  const qc = useQueryClient();
   const pushToast = useAppStore((s) => s.pushToast);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
@@ -42,12 +38,13 @@ export default function RegisterPage() {
   const onSubmit = async (values: RegisterForm) => {
     setErrorMsg(null);
     try {
-      await registerLocal({
+      const user = await registerLocal({
         email: values.email,
         password: values.password,
         name: values.name,
         baseCurrency: values.baseCurrency ?? "USD",
       });
+      qc.setQueryData(["auth", "me"], user);
       pushToast({
         title: "Offline vault created",
         description: "Your personal workspace is stored locally in IndexedDB.",
@@ -60,33 +57,69 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <Link href="/" className="mb-2 flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500 font-bold text-sm">
-              S
-            </div>
-            <span className="text-sm font-semibold">SpendWise</span>
-          </Link>
-          <CardTitle className="text-xl">Create local account</CardTitle>
-          <CardDescription>
-            Take control of your money with a 100% offline workspace.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <div className="grid min-h-[100dvh] bg-background lg:grid-cols-12">
+      <aside className="surface-grid-bg hidden flex-col justify-between border-r border-border bg-card/50 p-10 lg:col-span-5 lg:flex">
+        <Link href="/" className="flex items-center gap-2.5">
+          <BrandMark className="h-7 w-7" />
+          <span className="text-sm font-semibold tracking-tight">SpendWise</span>
+        </Link>
+
+        <div className="max-w-sm space-y-4">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            Create your local financial workspace.
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Includes a default checking wallet, 12 income &amp; expense
+            categories, and full offline multi-currency support.
+          </p>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+            <span>Private to your device · Zero external sync</span>
+          </div>
+        </div>
+
+        <p className="text-xs text-muted-foreground">SpendWise Offline PWA</p>
+      </aside>
+
+      <main className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-7">
+        <div className="mx-auto w-full max-w-sm space-y-6">
+          <div className="flex items-center justify-between lg:hidden">
+            <Link href="/" className="flex items-center gap-2">
+              <BrandMark className="h-6 w-6" />
+              <span className="text-sm font-semibold">SpendWise</span>
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back
+            </Link>
+          </div>
+
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Create local account
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              Choose your display name, local password, and reporting currency.
+            </p>
+          </div>
+
           {errorMsg && (
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">
+            <div
+              role="alert"
+              className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500"
+            >
               {errorMsg}
             </div>
           )}
 
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3.5">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="name">Full Name</Label>
               <Input
                 id="name"
-                placeholder="Jordan Lee"
+                placeholder="Hana Sato"
                 {...form.register("name")}
               />
               {form.formState.errors.name && (
@@ -101,7 +134,7 @@ export default function RegisterPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="jordan@example.com"
+                placeholder="hana@example.com"
                 {...form.register("email")}
               />
               {form.formState.errors.email && (
@@ -112,11 +145,11 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password (min 8 chars)</Label>
+              <Label htmlFor="password">Password (minimum 8 characters)</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="••••••••"
+                placeholder="Create a strong password"
                 {...form.register("password")}
               />
               {form.formState.errors.password && (
@@ -149,14 +182,17 @@ export default function RegisterPage() {
             </Button>
           </form>
 
-          <p className="text-center text-xs text-muted-foreground">
-            Already have a local account?{" "}
-            <Link href="/login" className="font-medium text-primary hover:underline">
+          <p className="text-xs text-muted-foreground">
+            Already have a local profile?{" "}
+            <Link
+              href="/login"
+              className="font-medium text-foreground underline underline-offset-4"
+            >
               Sign in
             </Link>
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      </main>
     </div>
   );
 }

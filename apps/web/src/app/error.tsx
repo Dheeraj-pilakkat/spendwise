@@ -28,7 +28,7 @@ export default function AppError({
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
-      <div className="max-w-md space-y-4 rounded-xl border border-border bg-card p-6 text-center shadow-lg">
+      <div className="max-w-md space-y-4 rounded-lg border border-border bg-card p-6 text-center">
         <h2 className="text-lg font-semibold">Something went wrong</h2>
         <p className="text-xs text-muted-foreground break-words">
           {error?.message || "An unexpected client error occurred."}

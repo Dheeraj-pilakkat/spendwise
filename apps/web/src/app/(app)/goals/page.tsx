@@ -88,7 +88,7 @@ export default function GoalsPage() {
       qc.invalidateQueries({ queryKey: ["transactions", activeWorkspaceId] });
       setContributeGoalId(null);
       setContribAmount("");
-      pushToast({ title: "Contribution added!", variant: "success" });
+      pushToast({ title: "Contribution recorded", variant: "success" });
     } catch (err) {
       pushToast({
         title: "Contribution failed",
@@ -141,9 +141,9 @@ export default function GoalsPage() {
                     / {formatMoney(g.targetAmount, g.currency)}
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="h-1.5 overflow-hidden rounded-sm bg-muted">
                   <div
-                    className="h-full rounded-full bg-emerald-500 transition-all"
+                    className="h-full rounded-sm bg-emerald-500 transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

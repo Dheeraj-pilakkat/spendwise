@@ -129,10 +129,10 @@ export default function BudgetsPage() {
                     of {formatMoney(b.amount, b.currency)}
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="h-1.5 overflow-hidden rounded-sm bg-muted">
                   <div
                     className={cn(
-                      "h-full rounded-full transition-all",
+                      "h-full rounded-sm transition-all",
                       over
                         ? "bg-rose-500"
                         : warn

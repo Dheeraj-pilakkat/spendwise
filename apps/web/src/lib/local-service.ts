@@ -488,7 +488,7 @@ export async function ensureLocalSeeded(): Promise<void> {
         currency: "USD",
         baseAmount: "5400.0000",
         fxRate: "1.000000",
-        merchant: "Acme Corp Payroll",
+        merchant: "Northstar Studio Payroll",
         notes: "Monthly direct deposit",
         tags: ["payroll"],
         occurredAt: new Date(now - 10 * day).toISOString(),
@@ -766,7 +766,10 @@ export async function ensureLocalSeeded(): Promise<void> {
         });
       }
     );
-  })();
+  })().catch((err) => {
+    seedPromise = null;
+    throw err;
+  });
 
   return seedPromise;
 }
